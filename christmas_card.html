@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merry Christmas</title>
+<meta name="description" content="A little Christmas magic, just for you.">
+<style>
+*{
+box-sizing:border-box
+}
+body{
+margin:0;
+background:#060d12;
+color:#fff;
+text-align:center;
+font-family:Georgia,serif;
+min-height:100svh;
+display:grid;
+place-items:center
+}
+canvas{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+pointer-events:none
+}
+main{
+position:relative;
+width:min(95%,600px);
+padding:24px 16px
+}
+h1{
+font-size:clamp(34px,8vw,64px);
+margin:0;
+color:#ffe3a0;
+text-shadow:0 0 24px #c99b49;
+font-style:italic
+}
+#space{
+height:min(58svh,520px)
+}
+p{
+font-size:clamp(16px,4vw,21px);
+line-height:1.55;
+margin:8px auto;
+max-width:480px;
+white-space:pre-wrap
+}
+small{
+color:#d8c49a
+}
+button{
+background:#132820;
+color:#ffe3a0;
+border:1px solid #8c784d;
+border-radius:24px;
+padding:10px 18px;
+margin:16px 4px;
+cursor:pointer
+}
+dialog{
+background:#10201c;
+color:white;
+border:1px solid #a98d53;
+border-radius:16px;
+width:min(90%,420px)
+}
+input,textarea{
+display:block;
+width:100%;
+padding:12px;
+margin:10px 0;
+background:#081510;
+color:white;
+border:1px solid #667b6b;
+border-radius:8px;
+font:inherit
+}
+</style>
+</head>
+<body>
+<canvas id="c">
+</canvas>
+<main>
+<small>✦ A LITTLE CHRISTMAS MAGIC ✦</small>
+<h1>Merry Christmas</h1>
+<div id="space">
+</div>
+<p id="to">
+</p>
+<p id="msg">
+</p>
+<small id="from">
+</small>
+<div>
+<button id="share">Share this card</button>
+<button onclick="document.querySelector('dialog').showModal()">Personalize</button>
+</div>
+</main>
+<dialog>
+<form method="dialog">
+<h2>Make it personal</h2>
+<input id="recipient" placeholder="To">
+<textarea id="message" rows="4" placeholder="Your message">
+</textarea>
+<input id="sender" placeholder="From">
+<button value="cancel">Cancel</button>
+<button id="save" value="default">Save</button>
+</form>
+</dialog>
+<script>
+const q=new URLSearchParams(location.search),defaultMessage=`May your Christmas be filled with love,
+laughter, and beautiful moments. Wishing you happiness today and always.`;
+function render(){
+to.textContent=q.get('to')?'Dear '+q.get('to')+',':'';
+msg.textContent=q.get('message')||defaultMessage;
+from.textContent=q.get('from')?'With love, '+q.get('from'):'With warm wishes';
+recipient.value=q.get('to')||'';
+message.value=q.get('message')||defaultMessage;
+sender.value=q.get('from')||''
+}
+render();
+save.onclick=()=>{
+for(const [k,v] of
+[['to',recipient.value],['message',message.value],['from',sender.value]])v?q.set(k,v):q.delete(k);
+history.replaceState(null,'','?'+q);
+render()
+}
+;
+share.onclick=async()=>{
+if(location.protocol==='file:'){
+alert('Upload this HTML to a web host first to share a public link.');
+return
+}
+try{
+if(navigator.share)await navigator.share({
+title:'Merry Christmas',url:location.href
+}
+);
+else{
+await navigator.clipboard.writeText(location.href);
+alert('Link copied!')
+}
+}catch(e){
+if(e.name!=='AbortError')prompt('Copy this link:',location.href)
+}
+}
+;
+const ctx=c.getContext('2d'),rand=Math.random,TAU=Math.PI*2,tree=[],lights=[],balls=[],snow=[];
+let W,H,dpr;
+function resize(){
+W=innerWidth;
+H=innerHeight;
+dpr=Math.min(devicePixelRatio||1,2);
+c.width=W*dpr;
+c.height=H*dpr;
+ctx.setTransform(dpr,0,0,dpr,0,0)
+}
+addEventListener('resize',resize);
+resize();
+for(let j=0;j<8;j++){
+let base=j*.108;
+for(let i=0;i<4000;i++){
+let h=rand()*.25,a=rand()*TAU,r=.43*(1-base)*(1-h/.25)*Math.sqrt(rand());
+tree.push([r*Math.cos(a),base+h,r*Math.sin(a),['#07502e','#087a43','#159455','#38b975','#8bd7a0'
+][Math.floor(rand()*5)],.35+rand()*.85])
+}
+}
+for(let i=0;i<800;i++){
+let h=i/800*.96,a=h*TAU*9,r=.42*(1-h)+.012;
+lights.push([r*Math.cos(a),h,r*Math.sin(a)])
+}
+for(let i=0;i<65;i++){
+let h=.04+rand()*.84,a=rand()*TAU,r=.42*(1-h);
+balls.push([r*Math.cos(a),h,r*Math.sin(a),['#ff3869','#ff83b4','#ffd83c','#e8ffff'][i%4]])
+}
+for(let i=0;i<1000;i++)snow.push([rand(),rand(),.5+rand()*1.6,.045+rand()*.105]);
+function dot(x,y,r,col){
+ctx.fillStyle=col;
+ctx.beginPath();
+ctx.arc(x,y,r,0,TAU);
+ctx.fill()
+}
+function frame(ms){
+let
+t=ms/1000,a=t*.25,b=space.getBoundingClientRect(),s=Math.min(b.height*.88,W*.91),cx=W/2,cy=b.bottom-
+15;
+ctx.clearRect(0,0,W,H);
+let co=Math.cos(a),si=Math.sin(a);
+function project(p){
+let z=-p[0]*si+p[2]*co;
+return [cx+s*(p[0]*co+p[2]*si),cy-s*(p[1]+.07*z),z]
+}
+ctx.fillStyle='#624023';
+ctx.fillRect(cx-s*.035,cy-s*.035,s*.07,s*.07);
+for(const p of tree){
+let [x,y,z]=project(p);
+ctx.globalAlpha=.65+.3*(z+.45);
+dot(x,y,p[4]*s/400,p[3])
+}
+ctx.globalAlpha=1;
+for(let i=0;i<lights.length;i++){
+let [x,y,z]=project(lights[i]);
+if(z<0)continue;
+let r=(1.3+.6*Math.sin(t*3+i*.2)**2)*s/400;
+ctx.shadowBlur=12;
+ctx.shadowColor='#ffdc75';
+dot(x,y,r,'#fff2b7')
+}
+for(const p of balls){
+let [x,y,z]=project(p);
+if(z<0)continue;
+ctx.shadowColor=p[3];
+dot(x,y,4*s/400,p[3]);
+ctx.shadowBlur=0;
+dot(x-1,y-1,1,'#fff')
+}
+let sy=cy-s*1.065;
+ctx.shadowBlur=24+8*Math.sin(t*3);
+ctx.shadowColor='#ffd700';
+ctx.fillStyle='#ffe05b';
+ctx.beginPath();
+for(let i=0;i<10;i++){
+let a=-Math.PI/2+i*Math.PI/5,r=(i%2?8:19)*s/400;
+let x=cx+r*Math.cos(a),y=sy+r*Math.sin(a);
+i?ctx.lineTo(x,y):ctx.moveTo(x,y)
+}
+ctx.closePath();
+ctx.fill();
+ctx.shadowBlur=0;
+for(const p of snow){
+ctx.globalAlpha=.65;
+dot(((p[0]+.008*Math.sin(t+p[1]*20)+1)%1)*W,((p[1]+t*p[3])%1)*H,p[2],'#fff')
+}
+ctx.globalAlpha=1;
+requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
